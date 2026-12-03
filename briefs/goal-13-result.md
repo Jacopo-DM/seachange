@@ -17,8 +17,8 @@ runs, ms per generation, quiet machine:
 | native, in memory | 1.31 |
 | native, one batched SQLite write (WAL, NORMAL) | 2.60 |
 | seachange 0.1.0 (main before the goal) | 37.0 |
-| batched save and WAL only (a046881) | 21.8 |
-| plus the JSON and setter changes (720dc5c) | 17.0 |
+| batched save and WAL only (982f562) | 21.8 |
+| plus the JSON and setter changes (289160b) | 17.0 |
 
 What changed in the engine, behaviour unchanged:
 

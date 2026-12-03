@@ -14,7 +14,7 @@ bring the in-memory vs seachange difference to almost nothing.
 
 ## Benchmark
 
-All on the Mac, Python 3.13.16, seachange at 5d85ddc run through
+All on the Mac, Python 3.13.16, seachange at e0f3685 run through
 `uv run --project <seachange> --no-sync`, each database in a fresh temp
 folder; 100 generations x 5 runs, median ms per generation. Four other
 sessions were busy, so spreads are wide.

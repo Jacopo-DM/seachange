@@ -38,7 +38,7 @@ From the repo root. Python 3.13 (`.python-version`), uv 0.13.1. Checked 2026-10-
 | Structure numbers (goal 10) | `uv run --no-sync python tools/measure_structure.py` | ~2 s; prints file and line counts, files over 400 lines, modules importing more than 5 seachange modules, imports past another package's entry point, and jscpd's clones over `src` (results in PLAN.md Baseline, goal 10). jscpd is a global tool (`~/.local/bin`, 5.4.0); without it the clone line says so |
 | Secret scan | `gitleaks git --no-banner --redact .` | no leaks in 107 commits (2026-10-23); `gitleaks dir --no-banner --redact .` scans the working files. gitleaks is a global tool, installed on the Lenovo in `~/.local/bin` |
 | Vulnerable dependencies | `osv-scanner scan --lockfile uv.lock` | no issues in 119 packages (2026-10-23); sends the package list to osv.dev. Global tool, installed on the Lenovo |
-| Pre-commit | `uv run --no-sync pre-commit run --all-files` | passes, ~12 s; with `--all-files` the commit-stage notebook hook runs all six notebooks; the image hook skips (no images) |
+| Pre-commit | `uv run --no-sync pre-commit run --all-files` | passes, ~12 s; with `--all-files` the commit-stage notebook hook runs all six notebooks; the image hook checks `docs/logo.png` |
 
 ## Code rules
 

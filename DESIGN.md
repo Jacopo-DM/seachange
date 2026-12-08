@@ -57,6 +57,19 @@ Why: a numpy array genotype cannot be stored today (assigning one crashes in the
 - Codecs are found newest registered first, then `numpy`, then `json`; `codec_for` falls back to `json` when none handles a genotype, and `json` then refuses a non-list with `TypeError`. A name can be registered once, as a stored name must point at one codec.
 - Acceptance: PLAN.md goal 8's measure. Must not regress: every existing test, the one-max example (`best fitness 20.0 of 20`), loading a database written by today's code.
 
+### Goal 13: batch-writes (approved 2026-10-23, partly met 2026-10-24)
+
+- Each generation's new and changed individual rows and genotype rows go in one batched SQLAlchemy Core statement per table, the living population is fetched without per-row ORM tracking, and databases open with `journal_mode=WAL` and `synchronous=NORMAL`. Ids come out exactly as before.
+- Behaviour is unchanged, except that a power cut can lose the last commit or two.
+- Measure: multineat's loop benchmark, kept as `tools/bench_small_genomes.py` (150 children a generation of a 5-node, 10-link genome, 100 generations, 5 runs, median), from 35.9 ms to 10 ms or less per generation on the Lenovo, with all existing tests passing unchanged. One test changed to the ORM's error type.
+
+### Goal 14: plain-individual (draft, on hold by the user since 2026-10-24)
+
+- `Individual` becomes a plain mutable pydantic model, with the `individual` table in SQLAlchemy Core: the same columns, so files open unchanged. The living population stays in memory between steps.
+- Queries go through `seachange.individual_table`, for example `archive.query(select(t).where(t.c.fitness_ > 3))`, and return records. This breaks `select(Individual)` and SQLModel sessions on `Individual`, so it is for 0.2 with a CHANGELOG migration note. No doc, example or notebook uses `Individual` as a table (2026-10-24).
+- Estimate: 17 ms to between 6 and 9 ms a generation, of which the plain `Individual` is 4 to 7 ms, not measured.
+- Costs: change tracking kept by hand, two copies of the schema to keep in step, about two days, and most tests and notebooks touched.
+
 ## Decisions
 
 - 2026-10-21: copy, not move. seachange starts as a copy of ARIEL's `ariel.ec` engine; ARIEL keeps its own and does not depend on seachange. Chosen by the user: nothing in ARIEL breaks. The cost is that the two copies drift.
@@ -122,6 +135,8 @@ Why: a numpy array genotype cannot be stored today (assigning one crashes in the
 - Goal 10 S4, rejected 2026-10-22 (user confirmed): cutting the 6 seachange imports of `archive.py` and `ea.py`. Each import is a real collaborator (`codecs`, `ea_settings`, `individual`, `population`, the random generators, and `model` or `ea_database` and `ea_operation`); routing one through another module only adds a layer. `seachange/__init__.py` imports 9 because it is the package's entry point.
 - Goal 13 follow-up, rejected 2026-10-24 (prototype, not the user's decision yet; T38): a writer thread that commits each generation in the background while the next one runs. On `tools/bench_small_genomes.py` with the population in memory it read 10.87 ms a step against 12.96, but the thread was starved of the GIL: with no pause between steps its queue grew by one job a step and every write ran at `close()` (270 ms), so with `close()` counted it saved 1.0 ms. A write that failed in generation 3 (a duplicate id) surfaced only at `close()`, when the file held generations 0 to 2 and the ids in memory had reached 1,050: it breaks failing at the point of failure.
 - Goal 13 follow-up, rejected 2026-10-24 (user asked, seachange session's recommendation, not overruled): a faster JSON parser (orjson, msgspec, cysimdjson) for genotypes. After 4ee999a decoding a 600-byte genome takes 5.2 us (`json.loads` alone 3.9 us), 150 a generation about 0.8 ms of 17 ms; even 1 us a genome would save about 0.6 ms (3%), for a new compiled dependency. orjson also refuses `NaN`, `Infinity` and integers above 64 bits, which seachange accepts, so more genotypes would fall back to pydantic; msgspec's gain is decoding into a schema, which the fast path already skips; cysimdjson pays off on large files read lazily, not small genomes.
+
+- JSON values that keep their Python type (a storage format in which a tuple comes back as a tuple). Rejected: the column would stop being plain JSON, and `Archive`'s queries would get harder. The values are converted on assignment instead (Decisions, 2026-10-23).
 
 ## Results
 
@@ -216,3 +231,5 @@ Why: a numpy array genotype cannot be stored today (assigning one crashes in the
 - `setup_database` removes an old database's `-wal` and `-shm` files under `db_handling="delete"`, following SQLite's warning that a mismatched `-wal` can corrupt a file. The danger did not reproduce (2026-10-23): a copy of a live run with its `-wal`, replaced this way without removing the `-wal`, still gave a new file with only the new rows; `tests/test_saving.py::test_replacing_a_database_drops_its_old_journal` guards the outcome, not the cause.
 - A fresh-eyes review of goal 13's batched save (2026-10-23) found six ways it differed from the ORM, each fixed with a test in `tests/test_saving.py`. The causes: `InstanceState.unmodified` counts a column assigned its own value as changed, where the ORM compares the values (`state.attrs[name].history.has_changes()` does); updated rows kept their change history, so a dict changed in place after one assignment was saved at the next commit; marking rows stored inside the transaction survived its rollback; nothing refused two objects for one row; an `Archive` row had `id = None` but kept its file's key, so it was not new (fixed 2026-10-24: `_read_genotypes_later` drops the key too); and a file in WAL mode needs a writable folder even to be read, because SQLite creates its `-shm` file on open (so `EA.close` calls `ea_database.leave_write_ahead`). The switch back fails with `database is locked` while an `Archive` is reading, after the 5 second lock wait, and with `disk I/O error`, not a read-only error, when the file is read-only; `leave_write_ahead` checks write permission first, waits for no lock, and leaves the file in WAL mode in both cases, so `close` never fails because the run is being read.
 - `PRAGMA journal_mode=WAL` is stored in the database file, `synchronous` is not: it is set on every connection, by the `connect` event `ea_database._write_ahead` attaches to a run's engine. `Archive` and `EA.restart`'s reading engines open files with the default `synchronous`.
+- Do not update the template files here with `rsync-sync pull python`: it also overwrites the approved `pytest.ini` and adds the application template's `main.py`. Copy the changed files by hand.
+- Build `dist/` again right before publishing: it holds whatever the last `uv build` saw.

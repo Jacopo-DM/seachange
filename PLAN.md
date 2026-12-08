@@ -8,7 +8,7 @@ format: plan-tree 1
 
 Work that no goal planned: known problems and small repairs.
 
-- done: 0 since 2026-12-08
+- done: 0 since 2026-12-08, closed G0T5 to G0T7, of them dropped G0T5 to G0T7
 - G0T1 convert JSON values when they are assigned
   - status: approved
   - priority: 2
@@ -36,23 +36,6 @@ Work that no goal planned: known problems and small repairs.
   - check: `test ! -e src/seachange/generators/sampling.py && grep -q generators.sampling CHANGELOG.md && uv run --locked pytest -q`
   - files: src/seachange/generators/sampling.py, CHANGELOG.md
   - note: was goal 10's skip S1, to do later (user, 2026-10-22). The file has 416 lines, and the mutators are already split this way. It changes the import path `seachange.generators.sampling`, which ARIEL's copy shares, so it needs a CHANGELOG line and fits best when ARIEL switches to seachange (G15).
-- G0T5 type a Sequence[int] size correctly
-  - status: dropped 2026-12-08
-  - priority: 3
-  - check: `uv run --locked pytest -q --no-cov tests/test_generators.py -k sequence_size && uv run --locked mypy .`
-  - files: src/seachange/generators/sampling.py, tests/test_generators.py
-  - note: was a Tier 3 item. A numpy shape as `size` gives nested lists. No caller in this repo uses it.
-- G0T6 store genotypes in less space
-  - status: dropped 2026-12-08
-  - priority: 3
-  - check: user. Accept the measured size of a run and its restart with the new storage.
-  - files: src/seachange/codecs.py
-  - note: was a Tier 3 item, measured 2026-10-21 and left out of goal 8 (DESIGN.md Rejected approaches). Two ways are open. Storing a child as its difference from its parent takes 14% of the raw size when mutation touches 10% of the weights, and 73% when it touches all of them. An opt-in float16 codec takes half the size and loses precision.
-- G0T7 measure the warnings of user runs
-  - status: dropped 2026-12-08
-  - priority: 3
-  - check: user. Read the count of `-W default` warnings from a run outside the tests.
-  - note: was a Tier 3 item. Goal 5 covers the tests only. Users close a run with `close()` or `with`.
 - G0T8 bring the uv version in CLAUDE.md up to date
   - status: proposed
   - priority: 3
@@ -196,6 +179,8 @@ Version 0.2.0 is on PyPI.
 
 seachange 0.1.0 is on PyPI since 2026-10-23, and the tag `v0.1.0` marks the commit that it was built from (ee9f910). Goals 1 to 12 are done. Goal 13's speed-up and the later fixes are on `main` and not in a release. The repository is public at github.com/Jacopo-DM/seachange, with its docs site built by GitHub Actions and Dependabot security alerts on.
 
+On 2026-12-08 the user approved the tasks of release 0.2 for planning only, with the words "only update/create the plan; never start any work" (relayed by the session that started the planning chat). Starting a task needs the user's go.
+
 ## Baseline
 
 2026-10-21, rechecked on branch `setup-audit`: ruff format and check pass (33 files), mypy passes (34 files), pytest 187 passed at 100% branch coverage in ~1 s with 79 warnings, pre-commit passes, ty 3 diagnostics, the Sphinx docs build fails (fixed since by T1). ty's 3 diagnostics are fixed since by T6.
@@ -227,6 +212,7 @@ Goal 13, 2026-10-23, the Lenovo (16 cores, NVMe disk, `TMPDIR` on disk), quiet m
 - G14: are in-place changes to tags and JSON genotypes saved? Saving them costs 2 to 4 ms a generation. Without it, the next generation sees changes that the file lacks, and survivors' in-place changes stay unsaved, as on `main`.
 - G14: is keeping the population in memory behind a flag that is off by default, as the user asked? The recommendation was always on if the in-place comparison is cheap, because the commit still writes every generation and no history is lost.
 - G14: is the pydantic `Individual` prototyped before the goal is planned?
+- Add a git hook that runs `~/.claude/tools/plan_tree.py` before a commit that changes a plan-tree PLAN.md, to catch a tree that the checker refuses? On 2026-12-08 the planning chat ran the checker and `git commit` in one command, so commit 646a840 went in with two refused `risk:` lines (fixed in 10e0c76). The hook would serve every repo, so it belongs in `~/Functions/_stow/claude/.claude/hooks/`.
 
 ## Old records
 

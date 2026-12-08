@@ -10,14 +10,14 @@ Work that no goal planned: known problems and small repairs.
 
 - done: 0 since 2026-12-08
 - G0T1 convert JSON values when they are assigned
-  - status: proposed
+  - status: approved
   - priority: 2
   - check: `uv run --locked pytest -q --no-cov tests/test_individual.py -k json_assignment && uv run --locked pytest -q && uv run --locked mypy .`
   - files: src/seachange/individual.py, src/seachange/codecs.py, tests/test_individual.py, tests/test_codecs.py, tests/functional/genotypes.ipynb, CHANGELOG.md
   - cost: one to two hours
   - note: was T33 and the first known problem, decided by the user on 2026-10-23 for 0.2 (DESIGN.md Decisions), and the user asked on 2026-10-25 to have it in the next plan. Today a tuple in a JSON genotype or in tags comes back from the database as a list, and the key of `{1: "a"}` as a string. The `genotype` and `tags` setters will turn tuples into lists and dict keys into strings, recursively, so a value never changes on its way through the database. `JSONIterable` and the dict alias narrow to match. A Hypothesis test checks that a JSON value reads back equal right after assignment and after a save. It changes behaviour, so the CHANGELOG gets a 0.2 entry. The docstring of `JsonCodec`, `test_json_codec_turns_tuples_and_number_keys_into_json` in tests/test_codecs.py and the Conclusions of genotypes.ipynb describe today's behaviour.
 - G0T2 stamp rows that a user loads through their own session
-  - status: proposed
+  - status: approved
   - priority: 2
   - check: `uv run --locked pytest -q --no-cov tests/test_saving.py -k own_session && uv run --locked pytest -q`
   - files: src/seachange/individual.py, tests/test_saving.py
@@ -144,7 +144,7 @@ A run can be stored in a database other than SQLite. HDF5 for large arrays is a 
 A researcher who installs seachange from PyPI gets version 0.2.0, with goal 13's speed-up and the two known problems fixed (G0T1 and G0T2). The rest of the speed work (G13T1 and G14) is not part of it.
 
 - kind: new behaviour
-- status: proposed
+- status: approved
 - added: 2026-12-08
 - check: user. In an empty folder, `uv init` and `uv add seachange` install 0.2.0, and `examples/a1_one_max.py` prints `best fitness 20.0 of 20` there.
 
@@ -152,11 +152,11 @@ A researcher who installs seachange from PyPI gets version 0.2.0, with goal 13's
 
 The locked dependencies have no known security problem.
 
-- status: proposed
+- status: approved
 - check: `osv-scanner scan --lockfile uv.lock`
 
 - G18T1 take in the waiting dependency updates
-  - status: proposed
+  - status: approved
   - priority: 1
   - check: `osv-scanner scan --lockfile uv.lock && uv run --locked pytest -q && uv run --locked mypy .`
   - files: uv.lock, .pre-commit-config.yaml, .github/workflows/ci.yml, .github/workflows/docs.yml
@@ -169,11 +169,11 @@ The locked dependencies have no known security problem.
 
 Version 0.2.0 is on PyPI.
 
-- status: proposed
+- status: approved
 - check: `curl -sf -o /dev/null https://pypi.org/pypi/seachange/0.2.0/json`
 
 - G18T2 prepare version 0.2.0
-  - status: proposed
+  - status: approved
   - priority: 1
   - needs: G0T1, G0T2, G18T1
   - check: `grep -q "^## 0.2.0" CHANGELOG.md && uv run --locked pytest -q && uv build --offline && test -e dist/seachange-0.2.0-py3-none-any.whl`
@@ -183,7 +183,7 @@ Version 0.2.0 is on PyPI.
   - serves: the check of G18S2
   - note: The CHANGELOG's Unreleased entry becomes 0.2.0. The Clean install command in CLAUDE.md names the new wheel and is run.
 - G18T3 publish 0.2.0
-  - status: proposed
+  - status: approved
   - priority: 1
   - needs: G18T2
   - check: `curl -sf -o /dev/null https://pypi.org/pypi/seachange/0.2.0/json && git rev-parse -q --verify refs/tags/v0.2.0`

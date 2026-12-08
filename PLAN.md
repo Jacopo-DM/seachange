@@ -139,6 +139,59 @@ A run can be stored in a database other than SQLite. HDF5 for large arrays is a 
 - added: 2026-10-21
 - check: user. A run stored in the second backend restarts and answers `Archive` queries.
 
+### G18 release-0.2
+
+A researcher who installs seachange from PyPI gets version 0.2.0, with goal 13's speed-up and the two known problems fixed (G0T1 and G0T2). The rest of the speed work (G13T1 and G14) is not part of it.
+
+- kind: new behaviour
+- status: proposed
+- added: 2026-12-08
+- check: user. In an empty folder, `uv init` and `uv add seachange` install 0.2.0, and `examples/a1_one_max.py` prints `best fitness 20.0 of 20` there.
+
+#### G18S1 dependencies-current
+
+The locked dependencies have no known security problem.
+
+- status: proposed
+- check: `osv-scanner scan --lockfile uv.lock`
+
+- G18T1 take in the waiting dependency updates
+  - status: proposed
+  - priority: 1
+  - check: `osv-scanner scan --lockfile uv.lock && uv run --locked pytest -q && uv run --locked mypy .`
+  - files: uv.lock, .pre-commit-config.yaml, .github/workflows/ci.yml, .github/workflows/docs.yml
+  - risk: low, because CI passes on all three pull requests
+  - cost: no new dependency
+  - serves: the check of G18S1
+  - note: Dependabot's pull requests 3 (setup-uv), 4 (uv-pre-commit) and 8 (11 Python packages), and the uv version in ci.yml set to the one of uv-pre-commit, as its comment asks. Pull request 8 leaves three packages with six open alerts (2026-12-08), which need their own update in uv.lock. They are soupsieve (one, high, fixed in 4.0.0), filelock (four, fixed in 4.3.0) and tornado (one, fixed in 6.6.1). None of the three is installed for users of seachange.
+
+#### G18S2 published
+
+Version 0.2.0 is on PyPI.
+
+- status: proposed
+- check: `curl -sf -o /dev/null https://pypi.org/pypi/seachange/0.2.0/json`
+
+- G18T2 prepare version 0.2.0
+  - status: proposed
+  - priority: 1
+  - needs: G0T1, G0T2, G18T1
+  - check: `grep -q "^## 0.2.0" CHANGELOG.md && uv run --locked pytest -q && uv build --offline && test -e dist/seachange-0.2.0-py3-none-any.whl`
+  - files: pyproject.toml, uv.lock, CHANGELOG.md, CLAUDE.md
+  - risk: low
+  - cost: about 20 lines, no new dependency
+  - serves: the check of G18S2
+  - note: The CHANGELOG's Unreleased entry becomes 0.2.0. The Clean install command in CLAUDE.md names the new wheel and is run.
+- G18T3 publish 0.2.0
+  - status: proposed
+  - priority: 1
+  - needs: G18T2
+  - check: `curl -sf -o /dev/null https://pypi.org/pypi/seachange/0.2.0/json && git rev-parse -q --verify refs/tags/v0.2.0`
+  - risk: medium, because a version on PyPI cannot be replaced
+  - cost: no code
+  - serves: the check of G18S2 and the check of G18
+  - note: The user publishes. Then the commit that it was built from gets the tag v0.2.0.
+
 ## Current state
 
 seachange 0.1.0 is on PyPI since 2026-10-23, and the tag `v0.1.0` marks the commit that it was built from (ee9f910). Goals 1 to 12 are done. Goal 13's speed-up and the later fixes are on `main` and not in a release. The repository is public at github.com/Jacopo-DM/seachange, with its docs site built by GitHub Actions and Dependabot security alerts on.

@@ -160,10 +160,10 @@ The locked dependencies have no known security problem.
   - priority: 1
   - check: `osv-scanner scan --lockfile uv.lock && uv run --locked pytest -q && uv run --locked mypy .`
   - files: uv.lock, .pre-commit-config.yaml, .github/workflows/ci.yml, .github/workflows/docs.yml
-  - risk: low, because CI passes on all three pull requests
+  - risk: low
   - cost: no new dependency
   - serves: the check of G18S1
-  - note: Dependabot's pull requests 3 (setup-uv), 4 (uv-pre-commit) and 8 (11 Python packages), and the uv version in ci.yml set to the one of uv-pre-commit, as its comment asks. Pull request 8 leaves three packages with six open alerts (2026-12-08), which need their own update in uv.lock. They are soupsieve (one, high, fixed in 4.0.0), filelock (four, fixed in 4.3.0) and tornado (one, fixed in 6.6.1). None of the three is installed for users of seachange.
+  - note: CI passes on all three pull requests (2026-12-08): Dependabot's 3 (setup-uv), 4 (uv-pre-commit) and 8 (11 Python packages), and the uv version in ci.yml set to the one of uv-pre-commit, as its comment asks. Pull request 8 leaves three packages with six open alerts (2026-12-08), which need their own update in uv.lock. They are soupsieve (one, high, fixed in 4.0.0), filelock (four, fixed in 4.3.0) and tornado (one, fixed in 6.6.1). None of the three is installed for users of seachange.
 
 #### G18S2 published
 
@@ -187,10 +187,10 @@ Version 0.2.0 is on PyPI.
   - priority: 1
   - needs: G18T2
   - check: `curl -sf -o /dev/null https://pypi.org/pypi/seachange/0.2.0/json && git rev-parse -q --verify refs/tags/v0.2.0`
-  - risk: medium, because a version on PyPI cannot be replaced
+  - risk: medium
   - cost: no code
   - serves: the check of G18S2 and the check of G18
-  - note: The user publishes. Then the commit that it was built from gets the tag v0.2.0.
+  - note: The user publishes, and a version on PyPI cannot be replaced. Then the commit that it was built from gets the tag v0.2.0.
 
 ## Current state
 

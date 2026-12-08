@@ -20,7 +20,7 @@ Work that no goal planned: known problems and small repairs.
   - status: approved
   - priority: 2
   - check: `uv run --locked pytest -q --no-cov tests/test_saving.py -k own_session && uv run --locked pytest -q`
-  - files: src/seachange/individual.py, tests/test_saving.py
+  - files: src/seachange/individual.py, tests/test_saving.py, CHANGELOG.md
   - cost: an hour
   - note: was T39 and the second known problem, found 2026-10-24 by a review, and the user asked on 2026-10-25 to have it in the next plan. Rows that a user loads with their own SQLModel `Session` carry no file stamp (`Individual._stored_in`), so in another run's population they count as that run's rows. One whose id is a dead row there overwrites it silently (a review's test set run B's row 3 to `fitness_` 999.0), and one whose id is a living row raises `InvalidRequestError`. `Archive` and `EA` stamp or clear what they load, but a session of the user's own cannot. The fix is to stamp rows in the `load` event from the connection's file. The plain `Individual` of G14 would make the problem go away.
 - G0T3 measure ea.py again and propose a split
@@ -146,7 +146,7 @@ The locked dependencies have no known security problem.
   - risk: low
   - cost: no new dependency
   - serves: the check of G18S1
-  - note: CI passes on all three pull requests (2026-12-08): Dependabot's 3 (setup-uv), 4 (uv-pre-commit) and 8 (11 Python packages), and the uv version in ci.yml set to the one of uv-pre-commit, as its comment asks. Pull request 8 leaves three packages with six open alerts (2026-12-08), which need their own update in uv.lock. They are soupsieve (one, high, fixed in 4.0.0), filelock (four, fixed in 4.3.0) and tornado (one, fixed in 6.6.1). None of the three is installed for users of seachange.
+  - note: CI passes on all three pull requests (2026-12-08): Dependabot's 3 (setup-uv), 4 (uv-pre-commit) and 8 (11 Python packages), and the uv version in ci.yml set to the one of uv-pre-commit, as its comment asks. Pull request 8 leaves three packages with six open alerts (2026-12-08), which need their own update in uv.lock. They are soupsieve (one, high, fixed in 4.0.0), filelock (four, fixed in 4.3.0) and tornado (one, fixed in 6.6.1). None of the three is installed for users of seachange. The check reads only uv.lock, so also see that the setup-uv pin, the uv-pre-commit rev and the uv version in ci.yml have moved, and that no Dependabot pull request stays open.
 
 #### G18S2 published
 
@@ -164,7 +164,7 @@ Version 0.2.0 is on PyPI.
   - risk: low
   - cost: about 20 lines, no new dependency
   - serves: the check of G18S2
-  - note: The CHANGELOG's Unreleased entry becomes 0.2.0. The Clean install command in CLAUDE.md names the new wheel and is run.
+  - note: The CHANGELOG's Unreleased entry becomes 0.2.0. The Clean install command in CLAUDE.md names the new wheel, and it prints `best fitness 20.0 of 20`. No Unreleased heading stays above an entry of 0.2.0.
 - G18T3 publish 0.2.0
   - status: approved
   - priority: 1
@@ -173,7 +173,7 @@ Version 0.2.0 is on PyPI.
   - risk: medium
   - cost: no code
   - serves: the check of G18S2 and the check of G18
-  - note: The user publishes, and a version on PyPI cannot be replaced. Then the commit that it was built from gets the tag v0.2.0.
+  - note: The user publishes, and a version on PyPI cannot be replaced. Then the commit that it was built from gets the tag v0.2.0, and the tag is pushed. The check does not see which commit the tag marks or whether it is pushed.
 
 ## Current state
 

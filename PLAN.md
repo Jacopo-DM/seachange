@@ -37,19 +37,19 @@ Work that no goal planned: known problems and small repairs.
   - files: src/seachange/generators/sampling.py, CHANGELOG.md
   - note: was goal 10's skip S1, to do later (user, 2026-10-22). The file has 416 lines, and the mutators are already split this way. It changes the import path `seachange.generators.sampling`, which ARIEL's copy shares, so it needs a CHANGELOG line and fits best when ARIEL switches to seachange (G15).
 - G0T5 type a Sequence[int] size correctly
-  - status: proposed
+  - status: dropped 2026-12-08
   - priority: 3
   - check: `uv run --locked pytest -q --no-cov tests/test_generators.py -k sequence_size && uv run --locked mypy .`
   - files: src/seachange/generators/sampling.py, tests/test_generators.py
   - note: was a Tier 3 item. A numpy shape as `size` gives nested lists. No caller in this repo uses it.
 - G0T6 store genotypes in less space
-  - status: proposed
+  - status: dropped 2026-12-08
   - priority: 3
   - check: user. Accept the measured size of a run and its restart with the new storage.
   - files: src/seachange/codecs.py
   - note: was a Tier 3 item, measured 2026-10-21 and left out of goal 8 (DESIGN.md Rejected approaches). Two ways are open. Storing a child as its difference from its parent takes 14% of the raw size when mutation touches 10% of the weights, and 73% when it touches all of them. An opt-in float16 codec takes half the size and loses precision.
 - G0T7 measure the warnings of user runs
-  - status: proposed
+  - status: dropped 2026-12-08
   - priority: 3
   - check: user. Read the count of `-W default` warnings from a run outside the tests.
   - note: was a Tier 3 item. Goal 5 covers the tests only. Users close a run with `close()` or `with`.
@@ -76,7 +76,7 @@ A generation of small genomes costs seachange 10 ms or less, with behaviour unch
 
 seachange's median in the benchmark is at most 10 ms per generation.
 
-- status: proposed
+- status: approved
 - check: user. Run the measure of G13 on the quiet Lenovo. The seachange median is 10 ms per generation or less.
 
 - G13T1 bring a generation from 17 ms toward 10 ms

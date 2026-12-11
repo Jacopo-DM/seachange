@@ -371,7 +371,7 @@ class Archive[G = Genotype]:
 
         return Population(self._fetch_all(statement))
 
-    def tournament_population(  # ruff: ignore[too-many-arguments]  # signature kept as copied from ARIEL
+    def tournament_population(  # ruff: ignore[too-many-parameters]  # signature kept as copied from ARIEL
         self,
         n: int,
         tournament_size: int = 3,

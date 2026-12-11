@@ -149,7 +149,7 @@ class EA[G = Genotype]:
     >>> ea = EA.restart("__data__/run_1/database.db", ops, generation=50, ...)
     """
 
-    def __init__(  # ruff: ignore[too-many-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters]
         self,
         population: Population[G],
         operations: Sequence[Operation[G]],
@@ -207,7 +207,7 @@ class EA[G = Genotype]:
     # A static method with its own H: on the bare class, ty would fill a
     # class method's G with its default instead of reading the operations
     @staticmethod
-    def restart[H](  # ruff: ignore[too-many-arguments]
+    def restart[H](  # ruff: ignore[too-many-parameters]
         source: Path | str,
         operations: Sequence[Operation[H]],
         *,
@@ -398,7 +398,7 @@ class EA[G = Genotype]:
             )
             try:
                 connection.exec_driver_sql(
-                    f"INSERT INTO individual ({columns}) "  # ruff: ignore[hardcoded-sql-expression]  # only the model's column names are filled in
+                    f"INSERT INTO individual ({columns}) "  # ruff: ignore[suspicious-sql-string-construction]  # only the model's column names are filled in
                     f"SELECT {copied} FROM source.individual "
                     "WHERE time_of_birth <= ? "
                     "AND id NOT IN (SELECT id FROM main.individual)",

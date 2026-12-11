@@ -109,7 +109,7 @@ class IntegersGenerator:
     ) -> Integers: ...
 
     @staticmethod
-    def choice(  # ruff: ignore[too-many-arguments]  # signature kept as copied from ARIEL
+    def choice(  # ruff: ignore[too-many-parameters]  # signature kept as copied from ARIEL
         value_set: int | Integers,
         size: int | Sequence[int] | None = 1,
         probabilities: Sequence[float] | None = None,

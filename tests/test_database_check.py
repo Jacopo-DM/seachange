@@ -22,7 +22,7 @@ def _run_with_a_bad_row(
     key = "id" if table == "individual" else "individual_id"
     with closing(sqlite3.connect(db)) as connection:
         connection.execute(
-            f"UPDATE {table} SET {column} = ? WHERE {key} = 2",  # ruff: ignore[hardcoded-sql-expression]  # names come from the test's own parameters
+            f"UPDATE {table} SET {column} = ? WHERE {key} = 2",  # ruff: ignore[suspicious-sql-string-construction]  # names come from the test's own parameters
             (value,),
         )
         connection.commit()

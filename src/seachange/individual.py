@@ -565,7 +565,7 @@ def genotype_layout(
         ``"table"`` if it has a ``genotype`` table, else ``"row"``.
     """
     found = connection.exec_driver_sql(
-        f"SELECT count(*) FROM {schema}.sqlite_master "  # ruff: ignore[hardcoded-sql-expression]  # schema is "main" or an attached name seachange chose
+        f"SELECT count(*) FROM {schema}.sqlite_master "  # ruff: ignore[suspicious-sql-string-construction]  # schema is "main" or an attached name seachange chose
         "WHERE type = 'table' AND name = 'genotype'"
     )
     return "table" if found.scalar_one() else "row"

@@ -134,7 +134,7 @@ def test_eaoperation_call_with_kwargs_returns_bound_op() -> None:
     """Calling with kwargs returns a new bound EAOperation (not executing)."""
 
     @EAOperation
-    def with_param(population: Population, factor: float = 1.0) -> Population:  # ruff: ignore[unused-function-argument]
+    def with_param(population: Population, factor: float = 1.0) -> Population:  # ruff: ignore[unused-function-parameter]
         return population
 
     bound = with_param(factor=2.0)
@@ -171,7 +171,7 @@ def test_eaoperation_repr_with_kwargs() -> None:
     """__repr__ includes bound kwargs."""
 
     @EAOperation
-    def op(population: Population, k: int = 1) -> Population:  # ruff: ignore[unused-function-argument]
+    def op(population: Population, k: int = 1) -> Population:  # ruff: ignore[unused-function-parameter]
         return population
 
     bound = op(k=42)

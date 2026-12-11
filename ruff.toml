@@ -48,8 +48,8 @@ convention = "numpy"
 select = ["ALL"]
 ignore = [
     # --- Necessary (avoid conflict) ---
-    "incorrect-blank-line-before-class",   # one-blank-line-before-class
-    "multi-line-summary-first-line",   # multi-line-summary-first-line
+    "incorrect-blank-line-before-class-docstring", # one-blank-line-before-class
+    "multiline-docstring-summary-on-separate-line", # multi-line-summary-first-line
     "relative-imports", # relative-imports
     "single-line-implicit-string-concatenation", # single-line-implicit-string-concatenation (--x COM812)
     "missing-trailing-comma", # missing-trailing-comma (conflicts with the formatter)
